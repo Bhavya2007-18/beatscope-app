@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"esbuild src/scenes.js --bundle --minify --format=iife --legal-comments=eof --outfile=scenes.js"},"devDependencies":{"esbuild":"0.28.2","three":"0.188.0"}}

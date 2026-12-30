@@ -16,12 +16,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/CourierPrime-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Mukta-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("moves")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="wrap top">
+<header class="top"><div class="wrap">
   <a class="brand" href="#main"><img src="media/icon.png" width="36" height="36" alt="">beatscope</a>
   <nav aria-label="Main">
     <a href="#worlds">Styles</a>
@@ -30,7 +31,7 @@
     <a href="#questions">Questions</a>
     <a class="strong" href="#download">Download</a>
   </nav>
-</header>
+</div><i id="song"></i></header>
 
 <main id="main">
   <section class="wrap hero">
@@ -46,12 +47,15 @@
   </section>
 
   <section class="stage" id="worlds" aria-label="The nine styles">
+    <div class="screen" id="screen">
     <video id="film" src="media/3.mp4" poster="media/3.webp" width="1664" height="800" muted loop playsinline preload="auto" aria-label="Recording of beatscope in the chosen style"></video>
+    <canvas id="relief" aria-hidden="true"></canvas>
+    </div>
     <div class="caption">
       <p aria-live="polite"><b id="name">Ember</b> <span id="about">Love songs. Drawn memories that change on the beat, and golden lyrics that grow roses.</span></p>
       <p class="controls">
         <button type="button" id="pause">Pause</button>
-        <button type="button" id="sound" aria-pressed="false">Turn sound on</button>
+        <button type="button" data-sound aria-pressed="false">Turn sound on</button>
       </p>
     </div>
     <div class="tiles" id="tiles">
@@ -68,19 +72,26 @@
     <p class="hint">Press <kbd>1</kbd> to <kbd>9</kbd> to switch, just as you do in the program. Left alone, beatscope picks the style from the genre of each song.</p>
   </section>
 
-  <section class="wrap split" id="follow">
+  <section id="follow">
+    <div class="wrap split">
     <h2>It follows whatever you play</h2>
     <div class="prose">
       <p>There is nothing to import and no account to connect. Start beatscope, then press play where you always do: Spotify, a YouTube tab, VLC or another player. It reads the name of the track, fetches time-synced lyrics and listens to the sound your computer is playing.</p>
       <p>Kick, snare, bass and drops drive the picture. Lyric times are known in advance, so the camera arrives as a line begins. Places, colours and people are dealt anew each time, so a song looks different each time you play it.</p>
       <p>Hindi and Punjabi lyrics are set in their own large type. Songs without lyrics still get the full show.</p>
     </div>
+    </div>
+    <div class="land">
+      <canvas id="land" role="img" aria-label="The spectrum of the song as a moving landscape, bass in the middle"></canvas>
+      <p><span>This landscape is the sound of the recording above, as beatscope hears it: bass in the middle, treble at the sides.</span>
+      <button class="button quiet" type="button" data-sound aria-pressed="false">Turn sound on</button></p>
+    </div>
   </section>
 
   <section class="band" id="sync">
     <div class="wrap split">
       <div>
-        <h2>Each word lights up as it is sung</h2>
+        <h2 class="sung">Each word lights up as it is sung</h2>
         <p>Lyrics from a database rarely fit the video you are watching. So a small speech model listens to the singer, finds out how far off the lyrics are, and notes when each word is really heard. It runs on your computer and uses about a tenth of one processor core.</p>
       </div>
       <figure>
@@ -118,8 +129,13 @@
 
   <section class="band" id="download">
     <div class="wrap">
+      <div class="get">
+      <div>
       <h2>Download beatscope 1.0.0</h2>
       <p class="prose">You need a terminal with full colour, such as Windows Terminal, iTerm2, Kitty, WezTerm, Alacritty or GNOME Terminal.</p>
+      </div>
+      <canvas id="logo" aria-hidden="true"></canvas>
+      </div>
       <div class="systems">
         <article data-os="windows">
           <h3>Windows</h3>
@@ -230,7 +246,7 @@ c65d262612a1868240d3fa7f9ef553410b0dbc1528b8f544ac1744e9fbb4e182  beatscope-linu
     <p class="brand"><img src="media/icon.png" width="36" height="36" alt="">beatscope</p>
     <div class="small">
       <p>Made by Bhavya Porwal. The song in the recordings was written for beatscope.</p>
-      <p>The words are heard with <a href="https://github.com/jhuang448/LyricsAlignment-Multilingual">LyricsAlignment-Multilingual</a> by Jiawen Huang (MIT) and the CMU Pronouncing Dictionary, © Carnegie Mellon University. The figures in Relic come from sculptures in the <a href="https://www.clevelandart.org/open-access">Cleveland Museum of Art</a> (CC0). Typefaces are under the SIL Open Font License. All licences are included in the downloads.</p>
+      <p>The words are heard with <a href="https://github.com/jhuang448/LyricsAlignment-Multilingual">LyricsAlignment-Multilingual</a> by Jiawen Huang (MIT) and the CMU Pronouncing Dictionary, © Carnegie Mellon University. The figures in Relic come from sculptures in the <a href="https://www.clevelandart.org/open-access">Cleveland Museum of Art</a> (CC0). Typefaces are under the SIL Open Font License. All licences are included in the downloads. The 3D scenes on this page use <a href="https://threejs.org">three.js</a> (MIT).</p>
     </div>
   </div>
 </footer>
@@ -240,7 +256,9 @@ c65d262612a1868240d3fa7f9ef553410b0dbc1528b8f544ac1744e9fbb4e182  beatscope-linu
   <button class="button" type="button" id="close-intro">Close</button>
 </dialog>
 
-<script src="cells.js" defer></script>
-<script src="site.js" defer></script>
+<script src="cells.js?v=2" defer></script>
+<script src="beats.js?v=2" defer></script>
+<script src="site.js?v=2" defer></script>
+<script src="scenes.js?v=2" defer></script>
 </body>
 </html>

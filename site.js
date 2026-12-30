@@ -19,34 +19,90 @@ const tiles = [...document.querySelectorAll('#tiles button')];
 let wanted = !still; // whether the visitor wants the film to run
 let visible = true;
 
-const run = () => (wanted && visible && !$('intro').open ? film.play().catch(() => {}) : film.pause());
+// With the sound on, the music goes on while the visitor reads further down.
+const run = () => (wanted && (visible || !film.muted) && !document.hidden && !$('intro').open ? film.play().catch(() => {}) : film.pause());
 
 function choose(n) {
-  if (root.dataset.style === String(n)) return;
+  n = String(n);
+  if (root.dataset.style === n) return;
   root.dataset.style = n;
   [$('name').textContent, $('about').textContent] = STYLES[n];
-  tiles.forEach((t) => t.setAttribute('aria-pressed', t.dataset.n === String(n)));
-  film.poster = `media/${n}.webp`;
-  film.src = `media/${n}.mp4`;
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
-  run();
+  tiles.forEach((t) => t.setAttribute('aria-pressed', t.dataset.n === n));
+  const swap = () => {
+    film.poster = `media/${n}.webp`;
+    film.src = `media/${n}.mp4`;
+    run();
+  };
+  window.beatscope.change ? window.beatscope.change(n, swap) : swap();
+  setTimeout(() => (document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor), 900);
 }
 tiles.forEach((t) => t.addEventListener('click', () => choose(t.dataset.n)));
+
+// The keys on the page go down with the keys on the keyboard.
+const keys = [...document.querySelectorAll('kbd')];
+const press = (key, down) => keys.forEach((k) => k.textContent === key && k.classList.toggle('down', down));
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || $('intro').open) return;
+  press(e.key, true);
   if (/^[1-9]$/.test(e.key)) choose(e.key);
 });
+addEventListener('keyup', (e) => press(e.key, false));
+addEventListener('blur', () => keys.forEach((k) => k.classList.remove('down')));
 
-const label = () => ($('pause').textContent = film.paused && !wanted ? 'Play' : 'Pause');
+const label = () => ($('pause').textContent = wanted ? 'Pause' : 'Play');
 $('pause').addEventListener('click', () => { wanted = !wanted; run(); label(); });
-$('sound').addEventListener('click', () => {
+const sounds = [...document.querySelectorAll('[data-sound]')];
+sounds.forEach((s) => s.addEventListener('click', () => {
   film.muted = !film.muted;
-  $('sound').setAttribute('aria-pressed', !film.muted);
-  $('sound').textContent = film.muted ? 'Turn sound on' : 'Turn sound off';
-  if (!film.muted) { wanted = true; run(); label(); }
-});
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(film);
+  sounds.forEach((b) => {
+    b.setAttribute('aria-pressed', !film.muted);
+    b.textContent = film.muted ? 'Turn sound on' : 'Turn sound off';
+  });
+  if (!film.muted) wanted = true;
+  run();
+  label();
+}));
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe($('screen'));
+document.addEventListener('visibilitychange', run);
 label();
+
+// ---- The music, for everything that moves -----------------------------------
+const music = { style: '', frame: 0, kick: 0, hit: false, bands: new Float32Array(BEATS.bands), group: (i, n) => {
+  const from = Math.floor(i * BEATS.bands / n), to = Math.floor((i + 1) * BEATS.bands / n);
+  return Math.max(...music.bands.subarray(from, to));
+}, of: (n) => (loaded[n] ??= (() => {
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const spec = bytes(BEATS.spec[n]);
+  return { spec, kick: bytes(BEATS.kick[n]), bands: BEATS.bands, frames: spec.length / BEATS.bands };
+})()) };
+const loaded = {};
+const colours = { bg: [0, 0, 0], ink: [1, 1, 1], acc: [1, 1, 1] };
+const pulse = []; // called with the music on every frame
+{
+  let clock = 0, strong = 0, since = 9;
+  const read = getComputedStyle(root);
+  const parse = (s) => {
+    const m = s.trim();
+    return m[0] === '#' ? [1, 3, 5].map((i) => parseInt(m.slice(i, i + 2), 16) / 255) : m.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255);
+  };
+  const tick = (dt) => {
+    music.style = root.dataset.style;
+    const song = music.of(music.style), length = song.frames / BEATS.fps;
+    // The film sets the time; out of sight and silent it rests, and the clock runs on without it.
+    clock = film.paused ? (wanted ? (clock + dt) % length : clock) : film.currentTime % length;
+    music.frame = clock * BEATS.fps;
+    const f = Math.min(song.frames - 1, Math.floor(music.frame));
+    for (let b = 0; b < BEATS.bands; b++) music.bands[b] = wanted ? song.spec[f * BEATS.bands + b] / 255 : music.bands[b] * 0.9;
+    music.kick = wanted ? song.kick[f] / 255 : 0;
+    since += dt;
+    music.hit = music.kick > 0.6 && strong <= 0.6 && since > 0.4;
+    if (music.hit) since = 0;
+    strong = music.kick;
+    for (const k of ['bg', 'ink', 'acc']) colours[k] = parse(read.getPropertyValue(`--${k}`));
+    pulse.forEach((p) => p(dt));
+  };
+  window.beatscope = { music, film, colours, tick };
+}
 
 // ---- Introduction ----------------------------------------------------------
 const intro = $('intro');
@@ -116,7 +172,9 @@ if (mine) {
     const c = chars[at[1] * cols + at[0]];
     $('readout').textContent = `Column ${at[0] + 1}, row ${at[1] + 1}: ${c === ' ' ? 'a space' : c}  (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`;
   };
+  let own = false;
   const point = (e) => {
+    own = true;
     const b = frame.getBoundingClientRect();
     look(Math.floor((e.clientX - b.left) / b.width * cols), Math.floor((e.clientY - b.top) / b.height * rows));
   };
@@ -126,7 +184,102 @@ if (mine) {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!step) return;
     e.preventDefault();
+    own = true;
     look(at[0] + step[0], at[1] + step[1]);
   });
   look(...at);
+  // Until someone takes it, the magnifier wanders over the picture by itself.
+  let near_ = false, t = 0;
+  new IntersectionObserver(([e]) => (near_ = e.isIntersecting)).observe(frame);
+  pulse.push((dt) => {
+    if (own || !near_ || !wanted) return;
+    t += dt;
+    const x = Math.round(66 - 40 * Math.cos(t * 0.31)), y = Math.round(24 + 9 * Math.sin(t * 0.53));
+    if (x !== at[0] || y !== at[1]) look(x, y);
+  });
+}
+
+// ---- Titles, cards and beats -------------------------------------------------
+if (!still) {
+  // Every letter of a title on its own. Which way they come in depends on the style, see site.css.
+  const letters = (el) => {
+    el.setAttribute('aria-label', el.textContent.trim().replace(/\s+/g, ' '));
+    let i = 0;
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 1) return walk(n);
+      const out = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach((word) => {
+        if (!word) return;
+        if (/^\s/.test(word)) return out.append(' ');
+        const w = document.createElement('span');
+        w.className = 'word';
+        w.ariaHidden = 'true';
+        [...word].forEach((c) => {
+          const s = document.createElement('span');
+          s.className = 'letter';
+          s.textContent = c;
+          s.style.setProperty('--i', i);
+          s.style.setProperty('--r', (Math.sin(++i * 12.9898) * 43758.5453 % 1).toFixed(2));
+          w.append(s);
+        });
+        out.append(w);
+      });
+      n.replaceWith(out);
+    });
+    walk(el);
+  };
+  document.querySelectorAll('h1,h2,.systems h3,.phones h3').forEach(letters);
+
+  // Things come in as they are scrolled to, one after the other within a group.
+  const groups = ['.hero>div>*', '.caption', '.tiles button', '.hint', '#follow .prose p', '.land p', '#sync .split p', '.bars>div', '.loupe>*', '.systems article', '.commands>div', '.keys>div', '.answers details', 'footer .split>*'];
+  groups.forEach((g) => document.querySelectorAll(g).forEach((el, i) => { el.classList.add('come'); el.style.setProperty('--n', i % 9); }));
+  const seen = new IntersectionObserver((all) => all.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('here');
+    seen.unobserve(e.target);
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.come,h1,h2,.systems h3,.phones h3').forEach((el) => seen.observe(el));
+
+  // Cards lean towards the pointer, with a shine that follows it.
+  document.querySelectorAll('.tiles button,.systems article').forEach((card) => {
+    const lean = card.matches('article') ? 5 : 16;
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const b = card.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      card.style.setProperty('--ry', `${(x - 0.5) * lean}deg`);
+      card.style.setProperty('--rx', `${(0.5 - y) * lean}deg`);
+      card.style.setProperty('--mx', `${x * 100}%`);
+      card.style.setProperty('--my', `${y * 100}%`);
+    });
+    card.addEventListener('pointerleave', () => ['--rx', '--ry'].forEach((p) => card.style.removeProperty(p)));
+  });
+
+  // The words of this title light up as the page is scrolled, like lyrics.
+  const sung = [...document.querySelectorAll('.sung .word')];
+  const progress = () => {
+    const b = sung[0].closest('h2').getBoundingClientRect();
+    const part = (innerHeight * 0.92 - b.top) / (innerHeight * 0.42);
+    sung.forEach((w, i) => w.classList.toggle('lit', part * sung.length > i + 0.5));
+    const all = document.documentElement.scrollHeight - innerHeight;
+    $('song').style.transform = `scaleX(${all > 0 ? scrollY / all : 0})`;
+  };
+  addEventListener('scroll', progress, { passive: true });
+  addEventListener('resize', progress);
+  progress();
+
+  // The big title is an equalizer, and the marks keep the beat.
+  const eq = [...document.querySelectorAll('h1 .letter')].map((el) => ({ el, v: 0 }));
+  const marks = document.querySelectorAll('.top .brand img,#tiles [data-n] kbd');
+  pulse.push((dt) => {
+    if (scrollY > innerHeight) return;
+    eq.forEach((o, i) => {
+      const to = music.bands[Math.floor(i / eq.length * 26)] ** 2;
+      o.v += (to - o.v) * (1 - Math.exp(-(to > o.v ? 26 : 7) * dt));
+      o.el.style.translate = `0 ${(-0.13 * o.v).toFixed(3)}em`;
+    });
+    marks.forEach((m) => {
+      if (m.tagName === 'IMG') m.style.scale = (1 + 0.16 * music.kick).toFixed(3);
+      else m.style.translate = m.closest('[aria-pressed=true]') ? `0 ${(3 * music.kick).toFixed(1)}px` : '';
+    });
+  });
 }
