@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-style="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>beatscope: a music visualizer for your terminal</title>
+<meta name="description" content="beatscope follows whatever your computer is playing, finds the lyrics and lights up each word as it is sung, inside nine animated worlds made of text. Free for Windows, macOS and Linux.">
+<meta name="theme-color" content="#420a26">
+<link rel="icon" href="media/icon.png">
+<!-- Link previews need the full address. Change both lines if the site moves. -->
+<meta property="og:url" content="https://bhavya2007-18.github.io/beatscope-app/">
+<meta property="og:image" content="https://bhavya2007-18.github.io/beatscope-app/media/share.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="beatscope: your terminal, alive with your music">
+<meta property="og:description" content="Synced lyrics and nine animated worlds that move with whatever you play. Free for Windows, macOS and Linux.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/CourierPrime-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Mukta-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap top">
+  <a class="brand" href="#main"><img src="media/icon.png" width="36" height="36" alt="">beatscope</a>
+  <nav aria-label="Main">
+    <a href="#worlds">Styles</a>
+    <a href="#sync">Word sync</a>
+    <a href="#keys">Keys</a>
+    <a href="#questions">Questions</a>
+    <a class="strong" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <h1>Your terminal, <span>alive with your music</span></h1>
+    <div>
+      <p>Play a song in Spotify, YouTube or any other app. beatscope finds the lyrics, lights up each word as it is sung, and moves its pictures to the beat.</p>
+      <p class="actions">
+        <a class="button" id="get" href="#download">Download beatscope</a>
+        <button class="button quiet" id="watch" type="button">Watch the intro</button>
+      </p>
+      <p class="small">Free. Version 1.0.0 for Windows, macOS and Linux.</p>
+    </div>
+  </section>
+
+  <section class="stage" id="worlds" aria-label="The nine styles">
+    <video id="film" src="media/3.mp4" poster="media/3.webp" width="1664" height="800" muted loop playsinline preload="auto" aria-label="Recording of beatscope in the chosen style"></video>
+    <div class="caption">
+      <p aria-live="polite"><b id="name">Ember</b> <span id="about">Love songs. Drawn memories that change on the beat, and golden lyrics that grow roses.</span></p>
+      <p class="controls">
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="sound" aria-pressed="false">Turn sound on</button>
+      </p>
+    </div>
+    <div class="tiles" id="tiles">
+      <button type="button" data-n="1"><img src="media/1-small.webp" width="416" height="200" alt=""><kbd>1</kbd><b>Relic</b><span>Sad, indie, folk</span></button>
+      <button type="button" data-n="2"><img src="media/2-small.webp" width="416" height="200" alt=""><kbd>2</kbd><b>Riot</b><span>Rock, punk, metal</span></button>
+      <button type="button" data-n="3" aria-pressed="true"><img src="media/3-small.webp" width="416" height="200" alt=""><kbd>3</kbd><b>Ember</b><span>Love songs</span></button>
+      <button type="button" data-n="4"><img src="media/4-small.webp" width="416" height="200" alt=""><kbd>4</kbd><b>Cypher</b><span>Hip-hop, rap</span></button>
+      <button type="button" data-n="5"><img src="media/5-small.webp" width="416" height="200" alt=""><kbd>5</kbd><b>Neon</b><span>Pop, synthwave</span></button>
+      <button type="button" data-n="6"><img src="media/6-small.webp" width="416" height="200" alt=""><kbd>6</kbd><b>Drift</b><span>Lo-fi, jazz, R&amp;B</span></button>
+      <button type="button" data-n="7"><img src="media/7-small.webp" width="416" height="200" alt=""><kbd>7</kbd><b>Carnival</b><span>Latin, Punjabi</span></button>
+      <button type="button" data-n="8"><img src="media/8-small.webp" width="416" height="200" alt=""><kbd>8</kbd><b>Aria</b><span>Classical, sufi</span></button>
+      <button type="button" data-n="9"><img src="media/9-small.webp" width="416" height="200" alt=""><kbd>9</kbd><b>Pulse</b><span>EDM, techno</span></button>
+    </div>
+    <p class="hint">Press <kbd>1</kbd> to <kbd>9</kbd> to switch, just as you do in the program. Left alone, beatscope picks the style from the genre of each song.</p>
+  </section>
+
+  <section class="wrap split" id="follow">
+    <h2>It follows whatever you play</h2>
+    <div class="prose">
+      <p>There is nothing to import and no account to connect. Start beatscope, then press play where you always do: Spotify, a YouTube tab, VLC or another player. It reads the name of the track, fetches time-synced lyrics and listens to the sound your computer is playing.</p>
+      <p>Kick, snare, bass and drops drive the picture. Lyric times are known in advance, so the camera arrives as a line begins. Places, colours and people are dealt anew each time, so a song looks different each time you play it.</p>
+      <p>Hindi and Punjabi lyrics are set in their own large type. Songs without lyrics still get the full show.</p>
+    </div>
+  </section>
+
+  <section class="band" id="sync">
+    <div class="wrap split">
+      <div>
+        <h2>Each word lights up as it is sung</h2>
+        <p>Lyrics from a database rarely fit the video you are watching. So a small speech model listens to the singer, finds out how far off the lyrics are, and notes when each word is really heard. It runs on your computer and uses about a tenth of one processor core.</p>
+      </div>
+      <figure>
+        <figcaption>How far a word is from the voice, typically</figcaption>
+        <dl class="bars">
+          <div><dt>First time you play a song</dt><dd><i style="--part:100"></i><b>0.2 s</b></dd></div>
+          <div><dt>From the second time on</dt><dd><i style="--part:45"></i><b>0.09 s</b></dd></div>
+          <div><dt>Second time, clear singing</dt><dd><i style="--part:25"></i><b>0.05 s</b></dd></div>
+        </dl>
+        <p class="small">Measured on 21 test songs, once the singer has been found. That usually takes less than half a minute of singing. Very dense mixes can stay out of reach and keep the database times.</p>
+      </figure>
+    </div>
+    <div class="wrap split phones">
+      <h3>Wireless headphones play late. beatscope waits for them.</h3>
+      <p>Bluetooth adds 0.1 to 0.3 seconds, and no system reports it. Run <code>beatscope --calibrate</code> once with your headphones on and tap along to twelve clicks. From then on, words and beats land when you hear them.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="text">
+    <div class="split">
+      <h2>Look closer: it is all text</h2>
+      <p class="prose">This is one frame of Relic, 208 characters wide and 50 high. Move over it to see the characters it is made of. A bigger window or a smaller font gives you a finer picture.</p>
+    </div>
+    <div class="loupe">
+      <div class="frame" id="frame" tabindex="0" role="application" aria-label="A frame of beatscope. Use the arrow keys to move the magnifier.">
+        <canvas id="whole" width="1664" height="800"></canvas>
+        <i id="mark"></i>
+      </div>
+      <div>
+        <canvas id="close" width="616" height="616" role="img" aria-label="The characters under the magnifier"></canvas>
+        <p class="small" id="readout">&nbsp;</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="download">
+    <div class="wrap">
+      <h2>Download beatscope 1.0.0</h2>
+      <p class="prose">You need a terminal with full colour, such as Windows Terminal, iTerm2, Kitty, WezTerm, Alacritty or GNOME Terminal.</p>
+      <div class="systems">
+        <article data-os="windows">
+          <h3>Windows</h3>
+          <p>Windows 10 (1809 or newer) and 11, 64-bit</p>
+          <a class="button" href="downloads/beatscope-windows-x64.zip" download>Download for Windows</a>
+          <p class="small">ZIP file, 11.9 MB</p>
+          <ol>
+            <li>Unpack the whole ZIP file.</li>
+            <li>Double-click <code>install.cmd</code>. No administrator rights are needed.</li>
+            <li>Open beatscope from the Start menu, or type <code>beatscope</code> in a new terminal.</li>
+          </ol>
+          <p class="note"><b>“Windows protected your PC”</b> can appear because the program is not signed. Choose “More info”, then “Run anyway”.</p>
+        </article>
+        <article data-os="macos">
+          <h3>macOS</h3>
+          <p>Apple silicon and Intel. macOS 14.6 or newer is best.</p>
+          <a class="button" href="downloads/beatscope-macos-universal.tar.gz" download>Download for macOS</a>
+          <p class="small">tar.gz file, 22.9 MB</p>
+          <ol>
+            <li>Unpack the file and open a terminal in its folder.</li>
+            <li>Run <code>sh install.sh</code></li>
+            <li>Run <code>brew install media-control</code> so tracks can be read.</li>
+            <li>Type <code>beatscope</code> and allow audio recording when asked.</li>
+          </ol>
+          <p class="note"><b>Before macOS 14.6</b> you also need <a href="https://github.com/ExistentialAudio/BlackHole">BlackHole</a> to pass the sound on.</p>
+        </article>
+        <article data-os="linux">
+          <h3>Linux</h3>
+          <p>64-bit x86, built on Ubuntu 22.04</p>
+          <a class="button" href="downloads/beatscope-linux-x64.tar.gz" download>Download for Linux</a>
+          <p class="small">tar.gz file, 13.7 MB</p>
+          <ol>
+            <li>Unpack the file and open a terminal in its folder.</li>
+            <li>Run <code>sh install.sh</code></li>
+            <li>Install <code>pulseaudio-utils</code> (on Arch, <code>libpulse</code>) so the sound can be heard.</li>
+            <li>Type <code>beatscope</code></li>
+          </ol>
+          <p class="note"><b>In VLC</b>, turn on the D-Bus control interface. mpv needs the <code>mpv-mpris</code> plugin.</p>
+        </article>
+      </div>
+      <details>
+        <summary>Check your download (SHA-256)</summary>
+        <div class="scroll"><pre>14e773ead0176ca01f3020f91339875a09cc517c18b86daaa6fff095f6f051fd  beatscope-windows-x64.zip
+f0b760b47c3a71f1e43c32ae294ac946f0ac93b87c8d3fe478e6500272ee807f  beatscope-macos-universal.tar.gz
+c65d262612a1868240d3fa7f9ef553410b0dbc1528b8f544ac1744e9fbb4e182  beatscope-linux-x64.tar.gz</pre></div>
+        <p><a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap split" id="keys">
+    <div>
+      <h2>One command, a few keys</h2>
+      <dl class="commands">
+        <div><dt><code>beatscope</code></dt><dd>Follow your music</dd></div>
+        <div><dt><code>beatscope --demo</code></dt><dd>See it with nothing playing</dd></div>
+        <div><dt><code>beatscope --calibrate</code></dt><dd>Match it to your wireless headphones</dd></div>
+        <div><dt><code>beatscope --doctor</code></dt><dd>Check that tracks and sound are found</dd></div>
+      </dl>
+    </div>
+    <dl class="keys">
+      <div><dt><kbd>1</kbd> – <kbd>9</kbd></dt><dd>Keep one style</dd></div>
+      <div><dt><kbd>a</kbd></dt><dd>Let each song pick its style</dd></div>
+      <div><dt><kbd>0</kbd></dt><dd>Six simpler scenes without the drawn worlds</dd></div>
+      <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Lyrics earlier or later, remembered for each track</dd></div>
+      <div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Sound heard sooner or later, remembered for each device</dd></div>
+      <div><dt><kbd>l</kbd></dt><dd>Lyrics on or off</dd></div>
+      <div><dt><kbd>h</kbd></dt><dd>Status bar on or off</dd></div>
+      <div><dt><kbd>i</kbd></dt><dd>Look the track up again</dd></div>
+      <div><dt><kbd>q</kbd></dt><dd>Quit</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap split" id="questions">
+    <h2>Questions</h2>
+    <div class="answers">
+      <details>
+        <summary>Does it send my music anywhere?</summary>
+        <p>The sound is analysed on your own computer. To find lyrics and genres, beatscope sends the name of the track to LRCLIB, iTunes and MusicBrainz. Start it with <code>--offline</code> to turn that off.</p>
+        <p>There is one exception, and you have to set it up yourself: with your own AudD token, pressing <kbd>i</kbd> sends a five-second clip to AudD to identify an unknown song. A Last.fm key of your own adds Last.fm to the genre lookup.</p>
+      </details>
+      <details>
+        <summary>Which players work?</summary>
+        <p>On Windows, any app that shows up in the system’s media controls, such as Spotify and the common browsers. VLC 3, mpv, MPC-HC and Winamp are read from their window title, so start beatscope before the song. On Linux, players that support MPRIS. On macOS, every app, once <code>media-control</code> is installed.</p>
+      </details>
+      <details>
+        <summary>The lyrics are out of step. What can I do?</summary>
+        <p>Give it up to half a minute of singing; the status bar says “synced by ear” once most words are known. With wireless headphones, run <code>beatscope --calibrate</code>. You can also move the lyrics yourself with <kbd>[</kbd> and <kbd>]</kbd>.</p>
+      </details>
+      <details>
+        <summary>I am sensitive to flashing light.</summary>
+        <p>Use style 1, Relic. Drift (6) and Aria (8) never flash either. Riot (2) is fast and busy, and Ember (3) moves a lot in fast songs.</p>
+      </details>
+      <details>
+        <summary>The picture looks coarse or the words are small.</summary>
+        <p>Make the window bigger or the font smaller. Large lyrics need a window of about 120 columns.</p>
+      </details>
+      <details>
+        <summary>How do I remove it?</summary>
+        <p>On Windows, open a terminal in the unpacked folder and run <code>.\install.cmd -Uninstall</code>. On macOS and Linux, delete <code>~/.local/bin/beatscope</code>.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap split">
+    <p class="brand"><img src="media/icon.png" width="36" height="36" alt="">beatscope</p>
+    <div class="small">
+      <p>Made by Bhavya Porwal. The song in the recordings was written for beatscope.</p>
+      <p>The words are heard with <a href="https://github.com/jhuang448/LyricsAlignment-Multilingual">LyricsAlignment-Multilingual</a> by Jiawen Huang (MIT) and the CMU Pronouncing Dictionary, © Carnegie Mellon University. The figures in Relic come from sculptures in the <a href="https://www.clevelandart.org/open-access">Cleveland Museum of Art</a> (CC0). Typefaces are under the SIL Open Font License. All licences are included in the downloads.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog id="intro" aria-label="Introduction video">
+  <video controls preload="none" poster="media/3.webp" width="1920" height="1080" src="media/intro.mp4"></video>
+  <button class="button" type="button" id="close-intro">Close</button>
+</dialog>
+
+<script src="cells.js" defer></script>
+<script src="site.js" defer></script>
+</body>
+</html>

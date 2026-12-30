@@ -1,0 +1,3 @@
+c65d262612a1868240d3fa7f9ef553410b0dbc1528b8f544ac1744e9fbb4e182  beatscope-linux-x64.tar.gz
+f0b760b47c3a71f1e43c32ae294ac946f0ac93b87c8d3fe478e6500272ee807f  beatscope-macos-universal.tar.gz
+14e773ead0176ca01f3020f91339875a09cc517c18b86daaa6fff095f6f051fd  beatscope-windows-x64.zip
